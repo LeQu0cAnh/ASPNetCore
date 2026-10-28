@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Cài Đặt";
+}
+
+<h2>@ViewData["Title"]</h2>
+<hr />
+
+<form class="bg-light p-4 rounded shadow-sm">
+    <div class="mb-3">
+        <label class="form-label">Chế độ giao diện (Theme)</label>
+        <select class="form-select">
+            <option value="light">Sáng (Light)</option>
+            <option value="dark">Tối (Dark)</option>
+        </select>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="notifyCheck" checked>
+        <label class="form-check-label" for="notifyCheck">Nhận thông báo qua Email</label>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Ngôn ngữ</label>
+        <select class="form-select">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Lưu Thay Đổi</button>
+</form>

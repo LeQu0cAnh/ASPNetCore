@@ -1,0 +1,617 @@
+﻿@{
+    ViewData["Title"] = "Lịch Trình";
+}
+
+<!-- Lấy Icon từ FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* ========================================================
+           CSS THUẦN (KHÔNG DÙNG TAILWIND ĐỂ BẢO VỆ BOOTSTRAP)
+           ======================================================== */
+    .cal-container-wrapper {
+        background-color: #1a1c23;
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        font-family: Arial, sans-serif;
+        min-height: 800px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #3a4d6b;
+    }
+
+    .cal-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .cal-btn {
+        background-color: #3a4d6b;
+        color: white;
+        border: 1px solid #4a5d23;
+        padding: 8px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .cal-btn:hover {
+            background-color: #2b3a50;
+        }
+
+    .cal-btn-primary {
+        background-color: #a34e36 !important;
+        border-color: #a34e36 !important;
+    }
+
+        .cal-btn-primary:hover {
+            background-color: #8a402a !important;
+        }
+
+    .cal-btn-inactive {
+        background-color: #374151 !important;
+        border-color: #374151 !important;
+    }
+
+        .cal-btn-inactive:hover {
+            background-color: #4b5563 !important;
+        }
+
+    .cal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #bfa373;
+        margin: 0;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        text-align: center;
+    }
+
+    .cal-grid-header, .cal-grid-body {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 1px;
+        background-color: #374151; /* Màu lưới */
+        border: 1px solid #374151;
+    }
+
+    .cal-grid-header {
+        background-color: #111827;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .cal-grid-body {
+        flex: 1;
+        /* Đảm bảo dù là 1 dòng (Tuần) hay 5 dòng (Tháng) đều tự giãn kín khung */
+        grid-auto-rows: 1fr;
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+
+    .cal-day-name {
+        background-color: #1f2937;
+        text-align: center;
+        padding: 12px;
+        font-weight: bold;
+        color: #9aadc2;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .cal-cell {
+        background-color: #242731;
+        padding: 10px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        min-height: 120px;
+        position: relative;
+        transition: 0.2s;
+        overflow: hidden;
+    }
+
+        .cal-cell:hover {
+            background-color: #4b5563;
+        }
+
+        .cal-cell.empty {
+            background-color: #1a1c23;
+            opacity: 0.4;
+            cursor: default;
+        }
+
+            .cal-cell.empty:hover {
+                background-color: #1a1c23;
+            }
+
+        /* Ngày Hôm Nay */
+        .cal-cell.is-today {
+            background-color: #2a201c;
+            border: 2px solid #a34e36;
+        }
+
+    .cal-date-num {
+        text-align: right;
+        font-weight: bold;
+        color: #9aadc2;
+        position: relative;
+        z-index: 2;
+        font-size: 1.1rem;
+    }
+
+    .cal-cell.is-today .cal-date-num span {
+        background-color: #a34e36;
+        color: #e5d1b3;
+        padding: 2px 8px;
+        border-radius: 4px;
+        box-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .cal-icons-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        font-size: 2.2rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .cal-logo-bg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 70px;
+        height: 70px;
+        opacity: 0.25;
+        z-index: 1;
+        pointer-events: none;
+        filter: drop-shadow(2px 4px 6px black);
+    }
+
+    /* Modal Riêng của Lịch */
+    #calActionModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0,0,0,0.85);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 20px;
+    }
+
+    .cal-modal-content {
+        background-color: #242731;
+        width: 100%;
+        max-width: 900px;
+        border-radius: 12px;
+        padding: 24px;
+        border: 1px solid #4b5563;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    .cal-panels {
+        display: flex;
+        gap: 20px;
+    }
+
+    .cal-panel {
+        flex: 1;
+        background-color: #1a1c23;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #374151;
+    }
+
+        .cal-panel.full {
+            flex: 2;
+        }
+
+    .cal-form-control {
+        width: 100%;
+        padding: 10px;
+        background-color: #1f2937;
+        border: 1px solid #374151;
+        color: white;
+        border-radius: 4px;
+        margin-top: 5px;
+    }
+
+        .cal-form-control:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+</style>
+
+<div class="mt-5 w-100">
+    <div class="text-center mb-4">
+        <h1 class="display-4">@ViewData["Title"]</h1>
+        <p class="text-muted">Quản lý các sự kiện và lịch trình của bạn tại đây.</p>
+    </div>
+
+    <!-- KHUNG LỊCH -->
+    <div class="cal-container-wrapper shadow-lg">
+        <div class="cal-top-bar">
+            <div>
+                <button id="prevBtn" class="cal-btn"><i class="fas fa-chevron-left"></i></button>
+                <button id="nextBtn" class="cal-btn"><i class="fas fa-chevron-right"></i></button>
+                <button id="todayBtn" class="cal-btn" style="font-weight: bold; margin-left: 8px;">Today</button>
+            </div>
+
+            <div class="cal-title" id="currentDateDisplay">Tháng 7, 2026</div>
+
+            <div style="display:flex; border-radius:6px; overflow:hidden;">
+                <!-- Gắn ID để JS điều khiển -->
+                <button id="viewMonthBtn" class="cal-btn cal-btn-primary" style="border-radius: 0;">Month</button>
+                <button id="viewWeekBtn" class="cal-btn cal-btn-inactive" style="border-radius: 0;">Week</button>
+            </div>
+        </div>
+
+        <div class="cal-grid-header">
+            <div class="cal-day-name">Mon</div>
+            <div class="cal-day-name">Tue</div>
+            <div class="cal-day-name">Wed</div>
+            <div class="cal-day-name">Thu</div>
+            <div class="cal-day-name">Fri</div>
+            <div class="cal-day-name">Sat</div>
+            <div class="cal-day-name">Sun</div>
+        </div>
+
+        <!-- Render Lưới Lịch Bằng JS -->
+        <div class="cal-grid-body" id="calendarGrid"></div>
+    </div>
+</div>
+
+<!-- MODAL THÔNG TIN -->
+<div id="calActionModal" class="d-none">
+    <div class="cal-modal-content position-relative">
+
+        <button id="closeModalBtn" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #9ca3af; font-size: 1.5rem; cursor: pointer;">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <h3 style="border-bottom: 1px solid #374151; padding-bottom: 15px; margin-bottom: 20px; color: #e5d1b3; font-weight: bold;">
+            <i class="far fa-calendar-alt" style="color: #a34e36;"></i>
+            <span id="modalDateTitle" class="ms-2"></span>
+            <span style="font-size: 0.9rem; color: #9aadc2; margin-left: 15px; font-weight: normal;" id="modalCurrentTime"></span>
+        </h3>
+
+        <!-- Cảnh báo Quá khứ -->
+        <div id="pastDateWarning" class="d-none" style="background-color: rgba(127, 29, 29, 0.4); border: 1px solid #991b1b; color: #fca5a5; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+            <i class="fas fa-exclamation-triangle"></i> Không thể thêm Sự kiện vào ngày trong quá khứ. Bạn chỉ có thể thêm Ghi chú.
+        </div>
+
+        <div class="cal-panels" id="modalPanels">
+            <!-- Khối Sự Kiện -->
+            <div id="eventPanel" class="cal-panel">
+                <h4 style="color: #f97316; font-size: 1rem; border-bottom: 1px solid #374151; padding-bottom: 8px; text-transform: uppercase;">Sự kiện</h4>
+                <div class="mt-3 mb-3">
+                    <label style="color: #9ca3af; font-size: 0.85rem;">Tên sự kiện *</label>
+                    <input type="text" class="cal-form-control" placeholder="Nhập tên sự kiện...">
+                </div>
+                <div class="mb-3">
+                    <label style="color: #9ca3af; font-size: 0.85rem;">Nội dung</label>
+                    <textarea class="cal-form-control" rows="3" placeholder="Chi tiết sự kiện..."></textarea>
+                </div>
+                <div style="background: #1f2937; padding: 12px; border-radius: 6px; border: 1px solid #374151;">
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #e2e8f0; margin: 0;">
+                        <input type="checkbox" id="notifyEvent"> Bật thông báo qua Gmail
+                    </label>
+                    <div id="notifyEventOptions" class="d-none mt-2 ps-3">
+                        <input type="email" class="cal-form-control mb-2" placeholder="Nhập Gmail...">
+                        <input type="time" id="eventTime" class="cal-form-control">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khối Ghi Chú -->
+            <div id="notePanel" class="cal-panel">
+                <h4 style="color: #60a5fa; font-size: 1rem; border-bottom: 1px solid #374151; padding-bottom: 8px; text-transform: uppercase;">Ghi chú</h4>
+                <div class="mt-3 mb-3">
+                    <label style="color: #9ca3af; font-size: 0.85rem;">Tên ghi chú *</label>
+                    <input type="text" class="cal-form-control" placeholder="Nhập tên ghi chú...">
+                </div>
+                <div class="mb-3">
+                    <label style="color: #9ca3af; font-size: 0.85rem;">Nội dung</label>
+                    <textarea class="cal-form-control" rows="3" placeholder="Chi tiết ghi chú..."></textarea>
+                </div>
+                <div style="background: #1f2937; padding: 12px; border-radius: 6px; border: 1px solid #374151;">
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #e2e8f0; margin: 0;">
+                        <input type="checkbox" id="notifyNote"> Bật thông báo qua Gmail
+                    </label>
+                    <div id="notifyNoteOptions" class="d-none mt-2 ps-3">
+                        <input type="email" class="cal-form-control mb-2" placeholder="Nhập Gmail...">
+                        <input type="time" id="noteTime" class="cal-form-control">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+            <button id="cancelModalBtn" class="cal-btn" style="background: #4b5563; border: none;">Hủy</button>
+            <button class="cal-btn cal-btn-primary">Lưu thay đổi</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const grid = document.getElementById('calendarGrid');
+            if(!grid) return;
+
+            // Trạng thái hiển thị ('month' hoặc 'week')
+            let viewMode = 'month';
+            let currentViewDate = new Date();
+            const realToday = new Date();
+
+            // Dummy Data
+            const dummyData = {
+                '2026-07-27': { hasEvent: true, hasNote: false },
+                '2026-07-28': { hasEvent: false, hasNote: true },
+                '2026-07-30': { hasEvent: true, hasNote: true }
+            };
+
+            const modal = document.getElementById('calActionModal');
+            const eventPanel = document.getElementById('eventPanel');
+            const notePanel = document.getElementById('notePanel');
+            const pastDateWarning = document.getElementById('pastDateWarning');
+
+            // ==========================================
+            // CÁC HÀM TIỆN ÍCH TÍNH NGÀY/TUẦN
+            // ==========================================
+            // Lấy ngày Thứ Hai của tuần chứa ngày d
+            function getMonday(d) {
+                const date = new Date(d);
+                const day = date.getDay();
+                // Nếu là Chủ nhật (day == 0) thì lùi 6 ngày, còn lại lùi (day - 1) ngày
+                const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+                return new Date(date.setDate(diff));
+            }
+
+            // Tính Tuần thứ mấy trong năm (Chuẩn ISO 8601)
+            function getWeekNumber(d) {
+                const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+                date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+                const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+                return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+            }
+
+            // ==========================================
+            // HÀM RENDER CHÍNH
+            // ==========================================
+            function renderCalendar() {
+                grid.innerHTML = '';
+
+                if (viewMode === 'month') {
+                    renderMonthView();
+                } else {
+                    renderWeekView();
+                }
+            }
+
+            // Render giao diện Tháng
+            function renderMonthView() {
+                const year = currentViewDate.getFullYear();
+                const month = currentViewDate.getMonth();
+
+                const monthNames = ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
+                document.getElementById('currentDateDisplay').innerText = `${monthNames[month]}, ${year}`;
+
+                const firstDayIndex = new Date(year, month, 1).getDay();
+                const lastDay = new Date(year, month + 1, 0).getDate();
+                let startDay = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+
+                // Các ô trống của tháng trước
+                for (let i = 0; i < startDay; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'cal-cell empty';
+                    grid.appendChild(emptyCell);
+                }
+
+                // Các ngày trong tháng
+                for (let i = 1; i <= lastDay; i++) {
+                    let fullDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                    const cellData = dummyData[fullDateStr];
+
+                    const isToday = (i === realToday.getDate() && month === realToday.getMonth() && year === realToday.getFullYear());
+                    const cell = createCellHTML(i, fullDateStr, cellData, isToday, year, month, i);
+                    grid.appendChild(cell);
+                }
+
+                // Các ô trống của tháng sau
+                const totalCells = startDay + lastDay;
+                const remaining = (Math.ceil(totalCells / 7) * 7) - totalCells;
+                for(let i = 0; i < remaining; i++){
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'cal-cell empty';
+                    grid.appendChild(emptyCell);
+                }
+            }
+
+            // Render giao diện Tuần
+            function renderWeekView() {
+                const monday = getMonday(currentViewDate);
+                const sunday = new Date(monday);
+                sunday.setDate(sunday.getDate() + 6);
+                const weekNum = getWeekNumber(monday);
+
+                // Hiển thị format: Tuần X: Ngày/Tháng - Ngày/Tháng, Năm
+                const strMon = `${String(monday.getDate()).padStart(2, '0')}/${String(monday.getMonth()+1).padStart(2, '0')}`;
+                const strSun = `${String(sunday.getDate()).padStart(2, '0')}/${String(sunday.getMonth()+1).padStart(2, '0')}`;
+                document.getElementById('currentDateDisplay').innerText = `Tuần ${weekNum}: ${strMon} - ${strSun}, ${monday.getFullYear()}`;
+
+                // In ra 7 ngày trong tuần
+                for (let i = 0; i < 7; i++) {
+                    let d = new Date(monday);
+                    d.setDate(d.getDate() + i);
+
+                    let year = d.getFullYear();
+                    let month = d.getMonth();
+                    let date = d.getDate();
+
+                    let fullDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+                    const cellData = dummyData[fullDateStr];
+                    const isToday = (date === realToday.getDate() && month === realToday.getMonth() && year === realToday.getFullYear());
+
+                    const cell = createCellHTML(date, fullDateStr, cellData, isToday, year, month, date);
+                    grid.appendChild(cell);
+                }
+            }
+
+            // Helper tạo HTML cho 1 ô (Dùng chung cho cả Tháng và Tuần)
+            function createCellHTML(dateNum, fullDateStr, cellData, isToday, year, month, date) {
+                const cell = document.createElement('div');
+                cell.className = `cal-cell ${isToday ? 'is-today' : ''}`;
+
+                let dateHTML = `<div class="cal-date-num"><span>${dateNum}</span></div>`;
+
+                let logoHTML = '';
+                if (isToday) {
+                    logoHTML = `<img src="/img/logo.png" class="cal-logo-bg" alt="Today">`;
+                }
+
+                let iconsHTML = `<div class="cal-icons-container">`;
+                if(cellData?.hasEvent) {
+                    iconsHTML += `<i class="fas fa-exclamation-circle" style="color: #f97316; filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.5));" title="Sự kiện"></i>`;
+                }
+                if(cellData?.hasNote) {
+                    iconsHTML += `<i class="fas fa-sticky-note" style="color: #60a5fa; filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.5));" title="Ghi chú"></i>`;
+                }
+                iconsHTML += `</div>`;
+
+                cell.innerHTML = dateHTML + logoHTML + iconsHTML;
+                cell.addEventListener('click', () => openModal(fullDateStr, dateNum, cellData, new Date(year, month, date)));
+
+                return cell;
+            }
+
+            // ==========================================
+            // SỰ KIỆN NÚT BẤM (CHUYỂN THÁNG/TUẦN)
+            // ==========================================
+            const viewMonthBtn = document.getElementById('viewMonthBtn');
+            const viewWeekBtn = document.getElementById('viewWeekBtn');
+
+            function updateViewButtons() {
+                if (viewMode === 'month') {
+                    viewMonthBtn.classList.add('cal-btn-primary');
+                    viewMonthBtn.classList.remove('cal-btn-inactive');
+                    viewWeekBtn.classList.remove('cal-btn-primary');
+                    viewWeekBtn.classList.add('cal-btn-inactive');
+                } else {
+                    viewWeekBtn.classList.add('cal-btn-primary');
+                    viewWeekBtn.classList.remove('cal-btn-inactive');
+                    viewMonthBtn.classList.remove('cal-btn-primary');
+                    viewMonthBtn.classList.add('cal-btn-inactive');
+                }
+            }
+
+            viewMonthBtn.addEventListener('click', () => {
+                viewMode = 'month';
+                updateViewButtons();
+                renderCalendar();
+            });
+
+            viewWeekBtn.addEventListener('click', () => {
+                viewMode = 'week';
+                updateViewButtons();
+                renderCalendar();
+            });
+
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if(viewMode === 'month') {
+                    currentViewDate.setMonth(currentViewDate.getMonth() - 1);
+                } else {
+                    currentViewDate.setDate(currentViewDate.getDate() - 7);
+                }
+                renderCalendar();
+            });
+
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                if(viewMode === 'month') {
+                    currentViewDate.setMonth(currentViewDate.getMonth() + 1);
+                } else {
+                    currentViewDate.setDate(currentViewDate.getDate() + 7);
+                }
+                renderCalendar();
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', () => {
+                currentViewDate = new Date();
+                renderCalendar();
+            });
+
+            // ==========================================
+            // SỰ KIỆN MODAL (GIỮ NGUYÊN)
+            // ==========================================
+            function openModal(dateStr, dateNum, cellData, selectedDateObj) {
+                if(!dateNum) return;
+
+                const todayZeroTime = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate());
+                const isPast = selectedDateObj < todayZeroTime;
+
+                const monthNames = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+                document.getElementById('modalDateTitle').innerText = `Ngày ${dateNum} Tháng ${monthNames[selectedDateObj.getMonth()]}, ${selectedDateObj.getFullYear()}`;
+
+                const now = new Date();
+                document.getElementById('modalCurrentTime').innerText = `Tạo lúc: ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+                eventPanel.classList.remove('d-none', 'full');
+                notePanel.classList.remove('d-none', 'full');
+                pastDateWarning.classList.add('d-none');
+
+                if (isPast) {
+                    pastDateWarning.classList.remove('d-none');
+                    if(!cellData?.hasEvent) {
+                        eventPanel.classList.add('d-none');
+                        notePanel.classList.add('full');
+                    }
+                } else {
+                    if (cellData?.hasEvent && !cellData?.hasNote) {
+                        notePanel.classList.add('d-none');
+                        eventPanel.classList.add('full');
+                    } else if (!cellData?.hasEvent && cellData?.hasNote) {
+                        eventPanel.classList.add('d-none');
+                        notePanel.classList.add('full');
+                    }
+                }
+                modal.classList.remove('d-none');
+            }
+
+            const closeModal = () => modal.classList.add('d-none');
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+            function setupNotificationToggle(checkboxId, optionsId, timeInputId) {
+                const checkbox = document.getElementById(checkboxId);
+                const options = document.getElementById(optionsId);
+                const timeInput = document.getElementById(timeInputId);
+
+                checkbox.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        options.classList.remove('d-none');
+                        const now = new Date();
+                        timeInput.min = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                    } else {
+                        options.classList.add('d-none');
+                    }
+                });
+            }
+
+            setupNotificationToggle('notifyEvent', 'notifyEventOptions', 'eventTime');
+            setupNotificationToggle('notifyNote', 'notifyNoteOptions', 'noteTime');
+
+            // Chạy hàm render khi vừa load xong
+            renderCalendar();
+        });
+    </script>
+}

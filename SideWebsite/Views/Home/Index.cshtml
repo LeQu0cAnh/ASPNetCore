@@ -1,0 +1,197 @@
+﻿@{
+    ViewData["Title"] = "Trang Chủ";
+}
+
+<!-- MÀN SƯƠNG MÙ CHE PHỦ (Sẽ kích hoạt khi cuộn) -->
+<!-- MÀN SƯƠNG MÙ CHE PHỦ (Sẽ kích hoạt khi cuộn 2 chiều) -->
+<div id="cloud-sweeper">
+    <!-- Mây Đen Từ Bên Trái -->
+    <div class="sweep-cloud cloud-left cloud-black" style="top: 10%;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path d="M480,240c0-66.27-53.73-120-120-120c-15.02,0-29.41,2.83-42.66,7.85C294.63,80.79,250.7,40,195,40c-69.04,0-125,55.96-125,125c0,11.05,1.44,21.78,4.1,32.02C33.15,212.18,0,250.21,0,295c0,57.99,47.01,105,105,105h365c49.71,0,90-40.29,90-90C560,268.04,525.76,242.06,480,240z" fill="currentColor" /></svg>
+    </div>
+    <!-- Mây Trắng Từ Bên Trái -->
+    <div class="sweep-cloud cloud-left cloud-white" style="top: 35%; animation-delay: 0.15s;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path d="M480,240c0-66.27-53.73-120-120-120c-15.02,0-29.41,2.83-42.66,7.85C294.63,80.79,250.7,40,195,40c-69.04,0-125,55.96-125,125c0,11.05,1.44,21.78,4.1,32.02C33.15,212.18,0,250.21,0,295c0,57.99,47.01,105,105,105h365c49.71,0,90-40.29,90-90C560,268.04,525.76,242.06,480,240z" fill="currentColor" /></svg>
+    </div>
+
+    <!-- Mây Trắng Từ Bên Phải -->
+    <div class="sweep-cloud cloud-right cloud-white" style="top: 15%; animation-delay: 0.1s;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path d="M480,240c0-66.27-53.73-120-120-120c-15.02,0-29.41,2.83-42.66,7.85C294.63,80.79,250.7,40,195,40c-69.04,0-125,55.96-125,125c0,11.05,1.44,21.78,4.1,32.02C33.15,212.18,0,250.21,0,295c0,57.99,47.01,105,105,105h365c49.71,0,90-40.29,90-90C560,268.04,525.76,242.06,480,240z" fill="currentColor" /></svg>
+    </div>
+    <!-- Mây Đen Từ Bên Phải -->
+    <div class="sweep-cloud cloud-right cloud-black" style="top: 40%; animation-delay: 0.25s;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path d="M480,240c0-66.27-53.73-120-120-120c-15.02,0-29.41,2.83-42.66,7.85C294.63,80.79,250.7,40,195,40c-69.04,0-125,55.96-125,125c0,11.05,1.44,21.78,4.1,32.02C33.15,212.18,0,250.21,0,295c0,57.99,47.01,105,105,105h365c49.71,0,90-40.29,90-90C560,268.04,525.76,242.06,480,240z" fill="currentColor" /></svg>
+    </div>
+</div>
+
+<!-- MÂY TRÔI BỒNG BỀNH LÀM NỀN -->
+<div class="ambient-clouds d-none d-md-block">
+    <div class="ambient-cloud c1"></div>
+    <div class="ambient-cloud c2"></div>
+    <div class="ambient-cloud c3"></div>
+</div>
+
+<!-- 1. MÀN HÌNH CHÀO MỪNG -->
+<div id="hero-content" class="hero-section" style="min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: opacity 0.3s, visibility 0.3s;">
+    <h1 class="display-3 fw-bold text-primary mb-4">Chào mừng đến với không gian của bạn!</h1>
+    <p class="lead text-muted mb-5" style="max-width: 600px;">
+        Mong bạn có một ngày làm việc tràn đầy năng lượng. Hãy lưu giữ những khoảnh khắc và viết tiếp câu chuyện của riêng mình.
+    </p>
+    <div class="text-secondary mt-5">
+        <p class="mb-2">Cuộn xuống để khám phá hành trình</p>
+        <span class="fs-3">↓</span>
+    </div>
+</div>
+
+<hr class="text-muted opacity-25 my-5" />
+
+<!-- 2. BỐ CỤC CHIA TRÁI - PHẢI (TIMELINE & CONTENT) -->
+<div class="container mb-5 pb-5 reveal-on-scroll" id="main-content">
+    <div class="row">
+
+        <!-- CỘT TRÁI: THANH THỜI GIAN (Điều hướng) -->
+        <div class="col-md-3 timeline-wrapper d-none d-md-block">
+            <div class="timeline-track" style="position: absolute; left: 50%; transform: translateX(-50%); top: 20px; bottom: 20px; width: 3px; z-index: 1;"></div>
+
+            <div class="nav flex-column nav-pills" id="timeline-tab" role="tablist" aria-orientation="vertical">
+                <button class="nav-link timeline-btn active" id="tab-2026-btn" data-bs-toggle="pill" data-bs-target="#content-2026" type="button" role="tab" aria-selected="true" style="background: transparent; border: none; margin-bottom: 60px; position: relative; z-index: 2; display: flex; justify-content: center; width: 100%;">
+                    <span class="year-circle" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; transition: all 0.3s ease;">2026</span>
+                </button>
+
+                <button class="nav-link timeline-btn mt-5" id="tab-now-btn" data-bs-toggle="pill" data-bs-target="#content-now" type="button" role="tab" aria-selected="false" style="background: transparent; border: none; position: relative; z-index: 2; display: flex; justify-content: center; width: 100%;">
+                    <span class="year-circle now-circle" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; transition: all 0.3s ease;">NOW</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: NỘI DUNG HIỂN THỊ TƯƠNG ỨNG -->
+        <div class="col-md-9 content-area" style="padding-left: 30px; border-left: 1px dashed #3a4d6b;">
+            <div class="tab-content" id="timeline-tabContent">
+
+                <!-- NỘI DUNG NĂM 2026 -->
+                <div class="tab-pane fade show active" id="content-2026" role="tabpanel" tabindex="0">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="text-primary fw-bold">Những khoảnh khắc rực rỡ nhất 2026</h2>
+                        <a asp-controller="Home" asp-action="Moment" class="btn btn-outline-primary btn-sm">Xem tất cả</a>
+                    </div>
+                    <p class="text-muted mb-4">Một năm khởi đầu với dự án MVC tuyệt vời này!</p>
+
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        <div class="col">
+                            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                                <div class="ratio ratio-16x9 bg-dark text-white d-flex align-items-center justify-content-center">
+                                    <video controls preload="metadata" muted playsinline class="w-100 h-100" style="object-fit: cover;">
+                                        <source src="/img/Quytotnghiep.mp4" type="video/mp4">
+                                    </video>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text text-muted small">Kim Quy tốt nghiệp - 12 Tháng 7/2026</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span>[Hình ảnh 1]</span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text text-muted small">Cùng team thiết kế database</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                                <div class="bg-info text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span>[Hình ảnh 2]</span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text text-muted small">Góc làm việc cực chill</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                                <div class="ratio ratio-16x9 bg-dark text-white d-flex align-items-center justify-content-center">
+                                    <span>▶ Video Vlog Code</span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text text-muted small">Hoàn thành tính năng Timeline</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NỘI DUNG HIỆN TẠI (NOW) -->
+                <div class="tab-pane fade" id="content-now" role="tabpanel" tabindex="0">
+                    <div class="card shadow-none text-center d-flex align-items-center justify-content-center mt-5" style="min-height: 400px; background-color: transparent !important; border: none !important; box-shadow: none !important;">
+                        <h1 class="fst-italic fw-light px-4" style="font-size: 2.5rem; line-height: 1.5; text-shadow: 2px 2px 8px rgba(0,0,0,0.9);">
+                            "Những câu chuyện sẽ viết tiếp..."
+                        </h1>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<button onclick="window.scrollTo({top:0, behavior:'smooth'})" id="backToTopBtn">↑</button>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sweeper = document.getElementById('cloud-sweeper');
+            const mainContent = document.getElementById('main-content');
+            const heroContent = document.getElementById('hero-content'); // Lấy element Hero
+            let isAnimating = false;
+
+            // Đẩy điểm kích hoạt lên 20% (thay vì 40%) để hiệu ứng nhạy hơn
+            const triggerPoint = window.innerHeight * 0.2;
+            let isAtTop = window.scrollY < triggerPoint;
+
+            // Xử lý trường hợp người dùng F5 tải lại trang ở giữa chừng
+            if (!isAtTop) {
+                heroContent.classList.add('hidden');
+                mainContent.classList.add('visible');
+            }
+
+            window.addEventListener('scroll', function() {
+                const currentScrollY = window.scrollY;
+                const currentlyAtTop = currentScrollY < triggerPoint;
+
+                if (currentlyAtTop !== isAtTop && !isAnimating) {
+                    isAnimating = true;
+                    sweeper.classList.add('active');
+
+                    // Đợi 700ms (lúc mây đang che kín màn hình) để tráo đổi nội dung
+                    setTimeout(() => {
+                        if (!currentlyAtTop) {
+                            // Cuộn xuống: Giấu trang đầu, hiện trang nội dung
+                            heroContent.classList.add('hidden');
+                            mainContent.classList.add('visible');
+                        } else {
+                            // Cuộn lên: Giấu trang nội dung, hiện lại trang đầu
+                            heroContent.classList.remove('hidden');
+                            mainContent.classList.remove('visible');
+                        }
+                    }, 700);
+
+                    // Kết thúc hoạt ảnh sau 1.6s (Khớp với CSS mới)
+                    setTimeout(() => {
+                        sweeper.classList.remove('active');
+                        isAnimating = false;
+                        isAtTop = currentlyAtTop;
+                    }, 1600);
+                }
+
+                // Nút Back to Top
+                document.getElementById('backToTopBtn').style.display = window.scrollY > 300 ? "block" : "none";
+            });
+        });
+    </script>
+}
