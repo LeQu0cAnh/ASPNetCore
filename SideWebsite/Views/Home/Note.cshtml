@@ -1,25 +1,186 @@
-﻿@{
+﻿@model List<SideWebsite.Models.Note>
+
+@{
     ViewData["Title"] = "Ghi Chú";
 }
 
-<h2>@ViewData["Title"]</h2>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <div>
+        <h2>@ViewData["Title"]</h2>
+        <p class="text-muted mb-0">Lưu giữ những điều bạn cần nhớ.</p>
+    </div>
+</div>
+
 <hr />
 
-<div class="row">
-    <div class="col-md-4 mb-3">
-        <div class="card bg-warning text-dark h-100 shadow-sm">
+@if (TempData["NoteSuccess"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @success
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+                aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["NoteError"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+                aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="row g-3">
+
+    <!-- Form thêm ghi chú -->
+    <div class="col-12">
+        <div class="card shadow-sm">
             <div class="card-body">
-                <h5 class="card-title">Ghi chú quan trọng</h5>
-                <p class="card-text">Đừng quên thiết kế database cho phần này nhé!</p>
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-plus-circle"></i> Thêm ghi chú mới
+                </h5>
+
+                <form asp-controller="Home" asp-action="CreateNote" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Tên ghi chú *</label>
+                        <input id="title" name="title" type="text"
+                               class="form-control" maxlength="200"
+                               placeholder="Ví dụ: Ngày mai ăn gì..."
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Nội dung</label>
+                        <textarea id="content" name="content"
+                                  class="form-control" rows="3"
+                                  placeholder="Nhập nội dung ghi chú..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Lưu ghi chú
+                    </button>
+                </form>
             </div>
-            <div class="card-footer bg-transparent border-dark">Hôm nay</div>
         </div>
     </div>
-    <div class="col-md-4 mb-3">
-        <div class="card border-primary h-100 shadow-sm">
-            <div class="card-body d-flex align-items-center justify-content-center">
-                <button class="btn btn-outline-primary"><i class="bi bi-plus-circle"></i> Thêm ghi chú mới</button>
+
+    <!-- Danh sách ghi chú -->
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="col-12">
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-journal-text fs-1"></i>
+                <p class="mt-3 mb-0">Chưa có ghi chú nào. Hãy tạo ghi chú đầu tiên!</p>
             </div>
         </div>
-    </div>
+    }
+    else
+    {
+        @foreach (var note in Model)
+        {
+            <div class="col-12 col-md-6 col-xl-4" key="@note.Id">
+                <div class="card h-100 shadow-sm @(note.IsPinned ? "border-warning" : "")">
+
+                    <div class="card-body">
+                        <div class="mb-2">
+                            @if (note.CalendarMarker != null)
+                            {
+                                <span class="badge bg-info text-dark"><i class="bi bi-calendar-event"></i> Ghi chú lịch trình</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary"><i class="bi bi-journal"></i> Ghi chú cá nhân</span>
+                            }
+                        </div>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h5 class="card-title">@note.Title</h5>
+
+                            @if (note.IsPinned)
+                            {
+                                <span class="text-warning" title="Đã ghim">
+                                    <i class="bi bi-pin-angle-fill"></i>
+                                </span>
+                            }
+                        </div>
+
+                        <p class="card-text"
+                           style="white-space: pre-wrap; overflow-wrap: anywhere;">@(note.Content ?? "Chưa có nội dung.")</p>
+
+                        <details class="mt-3">
+                            <summary class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil-square"></i> Sửa ghi chú
+                            </summary>
+
+                            <form asp-controller="Home"
+                                  asp-action="UpdateNote"
+                                  method="post"
+                                  class="mt-3">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@note.Id" />
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tên ghi chú</label>
+                                    <input type="text"
+                                           name="title"
+                                           class="form-control"
+                                           maxlength="200"
+                                           value="@note.Title"
+                                           required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Nội dung</label>
+                                    <textarea name="content"
+                                      class="form-control"
+                                      rows="4">@note.Content</textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-check-circle"></i> Lưu cập nhật
+                                </button>
+                            </form>
+                        </details>
+
+                    </div>
+
+                    <div class="card-footer bg-transparent">
+                        <small class="text-muted d-block mb-3">
+                            Tạo lúc: @note.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                        </small>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <form asp-controller="Home" asp-action="TogglePin"
+                                  method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@note.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-sm @(note.IsPinned ? "btn-outline-warning" : "btn-outline-secondary")">
+                                    <i class="bi bi-pin-angle"></i>
+                                    @(note.IsPinned ? "Bỏ ghim" : "Ghim")
+                                </button>
+                            </form>
+
+                            <form asp-controller="Home" asp-action="DeleteNote"
+                                  method="post"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa ghi chú này không?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@note.Id" />
+
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    }
 </div>

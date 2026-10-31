@@ -7,8 +7,8 @@
 
 <style>
     /* ========================================================
-           CSS THUẦN (KHÔNG DÙNG TAILWIND ĐỂ BẢO VỆ BOOTSTRAP)
-           ======================================================== */
+                               CSS THUẦN (KHÔNG DÙNG TAILWIND ĐỂ BẢO VỆ BOOTSTRAP)
+                               ======================================================== */
     .cal-container-wrapper {
         background-color: #1a1c23;
         color: #e2e8f0;
@@ -23,6 +23,7 @@
 
     .cal-top-bar {
         display: flex;
+        position: relative;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 24px;
@@ -69,11 +70,105 @@
         text-align: center;
     }
 
+    /* Bộ chọn nhanh tháng/năm */
+    .cal-top-bar {
+        position: relative;
+    }
+
+    .cal-title-button {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+    }
+
+        .cal-title-button:hover,
+        .cal-title-button:focus-visible {
+            background-color: #242731;
+            outline: 1px solid #a34e36;
+        }
+
+    .cal-date-picker {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1050;
+        width: min(340px, calc(100vw - 40px));
+        padding: 16px;
+        background: #242731;
+        border: 1px solid #4b5563;
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+        .cal-date-picker.d-none {
+            display: none !important;
+        }
+
+    .cal-picker-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .cal-picker-year {
+        width: 112px;
+        padding: 7px 9px;
+        color: #e2e8f0;
+        background: #1f2937;
+        border: 1px solid #4b5563;
+        border-radius: 5px;
+    }
+
+    .cal-picker-months {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .cal-picker-month {
+        padding: 9px 4px;
+        color: #e2e8f0;
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+        .cal-picker-month:hover {
+            background: #374151;
+        }
+
+        .cal-picker-month.active {
+            color: #fff;
+            background: #a34e36;
+            border-color: #a34e36;
+        }
+
+    .cal-picker-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+        .cal-picker-actions .cal-btn {
+            padding: 7px 12px;
+        }
+
     .cal-grid-header, .cal-grid-body {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         gap: 1px;
-        background-color: #374151; /* Màu lưới */
+        background-color: #374151;
         border: 1px solid #374151;
     }
 
@@ -85,7 +180,6 @@
 
     .cal-grid-body {
         flex: 1;
-        /* Đảm bảo dù là 1 dòng (Tuần) hay 5 dòng (Tháng) đều tự giãn kín khung */
         grid-auto-rows: 1fr;
         border-bottom-left-radius: 8px;
         border-bottom-right-radius: 8px;
@@ -127,7 +221,6 @@
                 background-color: #1a1c23;
             }
 
-        /* Ngày Hôm Nay */
         .cal-cell.is-today {
             background-color: #2a201c;
             border: 2px solid #a34e36;
@@ -174,7 +267,6 @@
         filter: drop-shadow(2px 4px 6px black);
     }
 
-    /* Modal Riêng của Lịch */
     #calActionModal {
         position: fixed;
         top: 0;
@@ -230,6 +322,246 @@
             outline: none;
             border-color: #f97316;
         }
+
+    .calendar-record-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 12px 0 16px;
+    }
+
+    .calendar-record-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid #374151;
+        border-radius: 8px;
+        background: #1f2937;
+    }
+
+        .calendar-record-item .record-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .calendar-record-item .record-title {
+            color: #e5e7eb;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .calendar-record-item .record-meta {
+            color: #9ca3af;
+            font-size: .78rem;
+            margin-top: 3px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .calendar-record-item .record-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .calendar-record-item button {
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+            padding: 4px 8px;
+            background: #374151;
+            color: #e5e7eb;
+            cursor: pointer;
+        }
+
+    .calendar-empty {
+        color: #94a3b8;
+        font-size: .85rem;
+        padding: 8px 2px;
+    }
+
+    #calendarToast {
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0,0,0,.35);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .15s ease, visibility .15s ease;
+    }
+
+        #calendarToast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .calendar-toast-card {
+        position: relative;
+        width: min(880px, 95vw);
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 38px 65px 38px 40px;
+        border: 1px solid #475569;
+        border-radius: 18px;
+        background: #242b38;
+        color: #f8fafc;
+        box-shadow: 0 18px 55px rgba(0,0,0,.5);
+        transform: translateY(10px);
+        transition: transform .15s ease;
+    }
+
+    #calendarToast.show .calendar-toast-card {
+        transform: translateY(0);
+    }
+
+    .calendar-toast-icon {
+        width: 76px;
+        height: 76px;
+        flex: 0 0 76px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 2rem;
+        color: #86efac;
+        background: rgba(34,197,94,.15);
+    }
+
+    .calendar-toast-text {
+        line-height: 1.5;
+    }
+
+    .calendar-toast-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .calendar-toast-message {
+        color: #cbd5e1;
+        font-size: 1.2rem;
+    }
+
+    .calendar-toast-close {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        width: 38px;
+        height: 38px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #cbd5e1;
+        font-size: 1.6rem;
+        cursor: pointer;
+    }
+
+        .calendar-toast-close:hover {
+            background: #374151;
+            color: white;
+        }
+
+
+    .calendar-confirm-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 21000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0,0,0,.68);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .15s ease, visibility .15s ease;
+    }
+
+        .calendar-confirm-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+    .calendar-confirm-card {
+        width: min(600px, 95vw);
+        padding: 30px;
+        border: 1px solid #475569;
+        border-radius: 16px;
+        background: #242b38;
+        color: #f8fafc;
+        box-shadow: 0 18px 55px rgba(0,0,0,.5);
+    }
+
+        .calendar-confirm-card h3 {
+            color: #e5d1b3;
+            font-size: 1.5rem;
+            margin: 0 0 14px;
+        }
+
+        .calendar-confirm-card p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            margin: 0 0 24px;
+        }
+
+    .calendar-confirm-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+        .calendar-confirm-actions button {
+            padding: 10px 22px;
+            border: 0;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+    .calendar-confirm-cancel {
+        background: #4b5563;
+    }
+
+    .calendar-confirm-accept {
+        background: #a34e36;
+    }
+
+    .calendar-confirm-actions button:hover {
+        filter: brightness(1.12);
+    }
+    @@media (max-width: 600px) {
+        .calendar-toast-card
+
+    {
+        width: 95vw;
+        min-height: 0;
+        gap: 14px;
+        padding: 28px 48px 28px 20px;
+    }
+
+    .calendar-toast-icon {
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
+        font-size: 1.5rem;
+    }
+
+    .calendar-toast-title {
+        font-size: 1.15rem;
+    }
+
+    .calendar-toast-message {
+        font-size: 1rem;
+    }
+
+    }
 </style>
 
 <div class="mt-5 w-100">
@@ -247,10 +579,39 @@
                 <button id="todayBtn" class="cal-btn" style="font-weight: bold; margin-left: 8px;">Today</button>
             </div>
 
-            <div class="cal-title" id="currentDateDisplay">Tháng 7, 2026</div>
-
+            <button type="button" class="cal-title cal-title-button" id="currentDateDisplay"
+                    aria-label="Chọn tháng và năm" aria-expanded="false">
+                Tháng 7, 2026
+            </button>
+            <div id="calDatePicker" class="cal-date-picker d-none">
+                <div class="cal-picker-top">
+                    <strong style="color: #e5d1b3;">Chọn tháng và năm</strong>
+                    <label style="display:flex; align-items:center; gap:8px; color:#9aadc2;">
+                        Năm
+                        <input id="calPickerYear" class="cal-picker-year" type="number"
+                               min="1" max="9999" inputmode="numeric" aria-label="Năm">
+                    </label>
+                </div>
+                <div id="calPickerMonths" class="cal-picker-months">
+                    <button type="button" class="cal-picker-month" data-month="0">Tháng 1</button>
+                    <button type="button" class="cal-picker-month" data-month="1">Tháng 2</button>
+                    <button type="button" class="cal-picker-month" data-month="2">Tháng 3</button>
+                    <button type="button" class="cal-picker-month" data-month="3">Tháng 4</button>
+                    <button type="button" class="cal-picker-month" data-month="4">Tháng 5</button>
+                    <button type="button" class="cal-picker-month" data-month="5">Tháng 6</button>
+                    <button type="button" class="cal-picker-month" data-month="6">Tháng 7</button>
+                    <button type="button" class="cal-picker-month" data-month="7">Tháng 8</button>
+                    <button type="button" class="cal-picker-month" data-month="8">Tháng 9</button>
+                    <button type="button" class="cal-picker-month" data-month="9">Tháng 10</button>
+                    <button type="button" class="cal-picker-month" data-month="10">Tháng 11</button>
+                    <button type="button" class="cal-picker-month" data-month="11">Tháng 12</button>
+                </div>
+                <div class="cal-picker-actions">
+                    <button type="button" id="calPickerCancel" class="cal-btn">Hủy</button>
+                    <button type="button" id="calPickerApply" class="cal-btn cal-btn-primary">Áp dụng</button>
+                </div>
+            </div>
             <div style="display:flex; border-radius:6px; overflow:hidden;">
-                <!-- Gắn ID để JS điều khiển -->
                 <button id="viewMonthBtn" class="cal-btn cal-btn-primary" style="border-radius: 0;">Month</button>
                 <button id="viewWeekBtn" class="cal-btn cal-btn-inactive" style="border-radius: 0;">Week</button>
             </div>
@@ -266,8 +627,29 @@
             <div class="cal-day-name">Sun</div>
         </div>
 
-        <!-- Render Lưới Lịch Bằng JS -->
         <div class="cal-grid-body" id="calendarGrid"></div>
+    </div>
+</div>
+
+<div id="calendarToast" role="status" aria-live="polite">
+    <div class="calendar-toast-card">
+        <button type="button" class="calendar-toast-close" id="calendarToastClose" aria-label="Đóng thông báo">&times;</button>
+        <div class="calendar-toast-icon"><i class="fas fa-check"></i></div>
+        <div class="calendar-toast-text">
+            <div class="calendar-toast-title" id="calendarToastTitle">Thành công</div>
+            <div class="calendar-toast-message" id="calendarToastMessage"></div>
+        </div>
+    </div>
+</div>
+
+<div id="calendarConfirm" class="calendar-confirm-overlay" aria-hidden="true">
+    <div class="calendar-confirm-card" role="dialog" aria-modal="true" aria-labelledby="calendarConfirmTitle">
+        <h3 id="calendarConfirmTitle">Xác nhận thao tác</h3>
+        <p id="calendarConfirmMessage"></p>
+        <div class="calendar-confirm-actions">
+            <button type="button" id="calendarConfirmCancel" class="calendar-confirm-cancel">Hủy</button>
+            <button type="button" id="calendarConfirmAccept" class="calendar-confirm-accept">Xóa</button>
+        </div>
     </div>
 </div>
 
@@ -286,59 +668,92 @@
         </h3>
 
         <!-- Cảnh báo Quá khứ -->
-        <div id="pastDateWarning" class="d-none" style="background-color: rgba(127, 29, 29, 0.4); border: 1px solid #991b1b; color: #fca5a5; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+        <div id="pastDateWarning"
+             class="d-none"
+             style="
+                background-color: rgba(127, 29, 29, 0.4);
+                border: 1px solid #991b1b;
+                color: #fca5a5;
+                padding: 12px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+            ">
             <i class="fas fa-exclamation-triangle"></i> Không thể thêm Sự kiện vào ngày trong quá khứ. Bạn chỉ có thể thêm Ghi chú.
         </div>
 
         <div class="cal-panels" id="modalPanels">
             <!-- Khối Sự Kiện -->
             <div id="eventPanel" class="cal-panel">
-                <h4 style="color: #f97316; font-size: 1rem; border-bottom: 1px solid #374151; padding-bottom: 8px; text-transform: uppercase;">Sự kiện</h4>
-                <div class="mt-3 mb-3">
-                    <label style="color: #9ca3af; font-size: 0.85rem;">Tên sự kiện *</label>
-                    <input type="text" class="cal-form-control" placeholder="Nhập tên sự kiện...">
-                </div>
-                <div class="mb-3">
-                    <label style="color: #9ca3af; font-size: 0.85rem;">Nội dung</label>
-                    <textarea class="cal-form-control" rows="3" placeholder="Chi tiết sự kiện..."></textarea>
-                </div>
-                <div style="background: #1f2937; padding: 12px; border-radius: 6px; border: 1px solid #374151;">
-                    <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #e2e8f0; margin: 0;">
-                        <input type="checkbox" id="notifyEvent"> Bật thông báo qua Gmail
-                    </label>
-                    <div id="notifyEventOptions" class="d-none mt-2 ps-3">
-                        <input type="email" class="cal-form-control mb-2" placeholder="Nhập Gmail...">
-                        <input type="time" id="eventTime" class="cal-form-control">
+                <h4 style="color:#f97316;font-size:1rem;border-bottom:1px solid #374151;padding-bottom:8px;text-transform:uppercase;">
+                    <i class="fas fa-calendar-check me-2"></i>SỰ KIỆN LỊCH TRÌNH
+                </h4>
+                <p style="color:#9ca3af;font-size:.8rem;margin:8px 0;">Các hoạt động diễn ra trong ngày. Có thể tạo nhiều sự kiện.</p>
+                <div id="calendarEventList" class="calendar-record-list"></div>
+                <div style="border-top:1px solid #374151;padding-top:12px;">
+                    <div class="mb-3">
+                        <label style="color:#9ca3af;font-size:.85rem;" for="calendarEventTitle">Tên sự kiện *</label>
+                        <input id="calendarEventTitle" type="text" maxlength="200" class="cal-form-control" placeholder="Nhập tên sự kiện...">
+                    </div>
+                    <div class="mb-3">
+                        <label style="color:#9ca3af;font-size:.85rem;" for="calendarEventContent">Nội dung</label>
+                        <textarea id="calendarEventContent" class="cal-form-control" rows="3" placeholder="Chi tiết sự kiện..."></textarea>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col">
+                            <label style="color:#9ca3af;font-size:.85rem;" for="calendarEventStart">Bắt đầu *</label>
+                            <input id="calendarEventStart" type="time" class="cal-form-control" value="09:00">
+                        </div>
+                        <div class="col">
+                            <label style="color:#9ca3af;font-size:.85rem;" for="calendarEventEnd">Kết thúc</label>
+                            <input id="calendarEventEnd" type="time" class="cal-form-control">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" id="cancelCalendarEventEditBtn" class="cal-btn" style="display:none;">Hủy sửa</button>
+                        <button type="button" id="saveCalendarEventBtn" class="cal-btn cal-btn-primary"><i class="fas fa-plus me-1"></i>Lưu sự kiện</button>
                     </div>
                 </div>
             </div>
 
             <!-- Khối Ghi Chú -->
             <div id="notePanel" class="cal-panel">
-                <h4 style="color: #60a5fa; font-size: 1rem; border-bottom: 1px solid #374151; padding-bottom: 8px; text-transform: uppercase;">Ghi chú</h4>
-                <div class="mt-3 mb-3">
-                    <label style="color: #9ca3af; font-size: 0.85rem;">Tên ghi chú *</label>
-                    <input type="text" class="cal-form-control" placeholder="Nhập tên ghi chú...">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #374151;padding-bottom:8px;">
+                    <h4 style="color:#60a5fa;font-size:1rem;margin:0;text-transform:uppercase;"><i class="fas fa-sticky-note me-2"></i>GHI CHÚ LỊCH TRÌNH</h4>
+                    <button type="button" id="newCalendarNoteBtn" class="cal-btn" style="font-size:.78rem;padding:6px 9px;white-space:nowrap;"><i class="fas fa-plus me-1"></i>Ghi chú mới</button>
                 </div>
-                <div class="mb-3">
-                    <label style="color: #9ca3af; font-size: 0.85rem;">Nội dung</label>
-                    <textarea class="cal-form-control" rows="3" placeholder="Chi tiết ghi chú..."></textarea>
-                </div>
-                <div style="background: #1f2937; padding: 12px; border-radius: 6px; border: 1px solid #374151;">
-                    <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #e2e8f0; margin: 0;">
-                        <input type="checkbox" id="notifyNote"> Bật thông báo qua Gmail
-                    </label>
-                    <div id="notifyNoteOptions" class="d-none mt-2 ps-3">
-                        <input type="email" class="cal-form-control mb-2" placeholder="Nhập Gmail...">
-                        <input type="time" id="noteTime" class="cal-form-control">
+                <p style="color:#9ca3af;font-size:.8rem;margin:8px 0;">Mỗi ghi chú được lưu riêng, có thể chỉnh sửa hoặc xóa độc lập.</p>
+                <div id="calendarNoteList" class="calendar-record-list"></div>
+                <div style="border-top:1px solid #374151;padding-top:12px;">
+                    <div class="mt-3 mb-3">
+                        <label style="color: #9ca3af; font-size: 0.85rem;" for="calendarNoteTitle">Tên ghi chú *</label>
+                        <input id="calendarNoteTitle" type="text" class="cal-form-control" maxlength="200" placeholder="Nhập tên ghi chú...">
+                    </div>
+                    <div class="mb-3">
+                        <label style="color: #9ca3af; font-size: 0.85rem;" for="calendarNoteContent">Nội dung</label>
+                        <textarea id="calendarNoteContent" class="cal-form-control" rows="3" placeholder="Chi tiết ghi chú..."></textarea>
+                    </div>
+
+                    <!-- Tích hợp phần Gửi Email thông báo Ghi chú -->
+                    <div style="background: #1f2937; padding: 12px; border-radius: 6px; border: 1px solid #374151; margin-top: 15px;">
+                        <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #e2e8f0; margin: 0;">
+                            <input type="checkbox" id="notifyNote"> Bật thông báo qua Gmail
+                        </label>
+                        <div id="notifyNoteOptions" class="d-none mt-2 ps-3">
+                            <label style="color: #9ca3af; font-size: 0.80rem; display: block; margin-bottom: 4px;">Người nhận (Nhiều email cách nhau dấu phẩy):</label>
+                            <input type="text" id="emailRecipients" class="cal-form-control mb-2" placeholder="abc@gmail.com, xyz@gmail.com">
+
+                            <label style="color: #9ca3af; font-size: 0.80rem; display: block; margin-bottom: 4px;">Thời gian gửi:</label>
+                            <input type="time" id="noteTime" class="cal-form-control">
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        @Html.AntiForgeryToken()
         <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
-            <button id="cancelModalBtn" class="cal-btn" style="background: #4b5563; border: none;">Hủy</button>
-            <button class="cal-btn cal-btn-primary">Lưu thay đổi</button>
+            <button id="cancelModalBtn" type="button" class="cal-btn" style="background: #4b5563; border: none;">Hủy</button>
+            <button id="saveCalendarNoteBtn" type="button" class="cal-btn cal-btn-primary">Lưu ghi chú</button>
         </div>
     </div>
 </div>
@@ -349,36 +764,37 @@
             const grid = document.getElementById('calendarGrid');
             if(!grid) return;
 
-            // Trạng thái hiển thị ('month' hoặc 'week')
             let viewMode = 'month';
             let currentViewDate = new Date();
             const realToday = new Date();
 
-            // Dummy Data
-            const dummyData = {
-                '2026-07-27': { hasEvent: true, hasNote: false },
-                '2026-07-28': { hasEvent: false, hasNote: true },
-                '2026-07-30': { hasEvent: true, hasNote: true }
-            };
+            const calendarNotes = Object.create(null); // date -> array
+            const calendarEvents = Object.create(null); // date -> array
+            let selectedDateStr = null;
+            let activeMarkerId = null;
+            let activeEventId = null;
+            let toastTimer = null;
 
             const modal = document.getElementById('calActionModal');
             const eventPanel = document.getElementById('eventPanel');
             const notePanel = document.getElementById('notePanel');
             const pastDateWarning = document.getElementById('pastDateWarning');
 
-            // ==========================================
-            // CÁC HÀM TIỆN ÍCH TÍNH NGÀY/TUẦN
-            // ==========================================
-            // Lấy ngày Thứ Hai của tuần chứa ngày d
+            const getCalendarNotesUrl = '@Url.Action("GetCalendarNotes", "Home")';
+            const saveCalendarNoteUrl = '@Url.Action("SaveCalendarNote", "Home")';
+            const deleteCalendarNoteAjaxUrl = '@Url.Action("DeleteCalendarNoteAjax", "Home")';
+            const getCalendarEventsUrl = '@Url.Action("GetCalendarEvents", "Home")';
+            const saveCalendarEventUrl = '@Url.Action("SaveCalendarEvent", "Home")';
+            const deleteCalendarEventUrl = '@Url.Action("DeleteCalendarEvent", "Home")';
+            const sendCalendarEmailUrl = '@Url.Action("SendCalendarEmail", "Home")';
+
             function getMonday(d) {
                 const date = new Date(d);
                 const day = date.getDay();
-                // Nếu là Chủ nhật (day == 0) thì lùi 6 ngày, còn lại lùi (day - 1) ngày
                 const diff = date.getDate() - day + (day === 0 ? -6 : 1);
                 return new Date(date.setDate(diff));
             }
 
-            // Tính Tuần thứ mấy trong năm (Chuẩn ISO 8601)
             function getWeekNumber(d) {
                 const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
                 date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
@@ -386,12 +802,8 @@
                 return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
             }
 
-            // ==========================================
-            // HÀM RENDER CHÍNH
-            // ==========================================
             function renderCalendar() {
                 grid.innerHTML = '';
-
                 if (viewMode === 'month') {
                     renderMonthView();
                 } else {
@@ -399,7 +811,12 @@
                 }
             }
 
-            // Render giao diện Tháng
+            function getDateCellData(dateStr) {
+                const notes = calendarNotes[dateStr] || [];
+                const events = calendarEvents[dateStr] || [];
+                return { notes, events, hasNote: notes.length > 0, hasEvent: events.length > 0 };
+            }
+
             function renderMonthView() {
                 const year = currentViewDate.getFullYear();
                 const month = currentViewDate.getMonth();
@@ -411,24 +828,21 @@
                 const lastDay = new Date(year, month + 1, 0).getDate();
                 let startDay = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
 
-                // Các ô trống của tháng trước
                 for (let i = 0; i < startDay; i++) {
                     const emptyCell = document.createElement('div');
                     emptyCell.className = 'cal-cell empty';
                     grid.appendChild(emptyCell);
                 }
 
-                // Các ngày trong tháng
                 for (let i = 1; i <= lastDay; i++) {
                     let fullDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-                    const cellData = dummyData[fullDateStr];
+                    const cellData = getDateCellData(fullDateStr);
 
                     const isToday = (i === realToday.getDate() && month === realToday.getMonth() && year === realToday.getFullYear());
                     const cell = createCellHTML(i, fullDateStr, cellData, isToday, year, month, i);
                     grid.appendChild(cell);
                 }
 
-                // Các ô trống của tháng sau
                 const totalCells = startDay + lastDay;
                 const remaining = (Math.ceil(totalCells / 7) * 7) - totalCells;
                 for(let i = 0; i < remaining; i++){
@@ -438,19 +852,16 @@
                 }
             }
 
-            // Render giao diện Tuần
             function renderWeekView() {
                 const monday = getMonday(currentViewDate);
                 const sunday = new Date(monday);
                 sunday.setDate(sunday.getDate() + 6);
                 const weekNum = getWeekNumber(monday);
 
-                // Hiển thị format: Tuần X: Ngày/Tháng - Ngày/Tháng, Năm
                 const strMon = `${String(monday.getDate()).padStart(2, '0')}/${String(monday.getMonth()+1).padStart(2, '0')}`;
                 const strSun = `${String(sunday.getDate()).padStart(2, '0')}/${String(sunday.getMonth()+1).padStart(2, '0')}`;
                 document.getElementById('currentDateDisplay').innerText = `Tuần ${weekNum}: ${strMon} - ${strSun}, ${monday.getFullYear()}`;
 
-                // In ra 7 ngày trong tuần
                 for (let i = 0; i < 7; i++) {
                     let d = new Date(monday);
                     d.setDate(d.getDate() + i);
@@ -460,7 +871,7 @@
                     let date = d.getDate();
 
                     let fullDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
-                    const cellData = dummyData[fullDateStr];
+                    const cellData = getDateCellData(fullDateStr);
                     const isToday = (date === realToday.getDate() && month === realToday.getMonth() && year === realToday.getFullYear());
 
                     const cell = createCellHTML(date, fullDateStr, cellData, isToday, year, month, date);
@@ -468,17 +879,12 @@
                 }
             }
 
-            // Helper tạo HTML cho 1 ô (Dùng chung cho cả Tháng và Tuần)
             function createCellHTML(dateNum, fullDateStr, cellData, isToday, year, month, date) {
                 const cell = document.createElement('div');
                 cell.className = `cal-cell ${isToday ? 'is-today' : ''}`;
 
                 let dateHTML = `<div class="cal-date-num"><span>${dateNum}</span></div>`;
-
-                let logoHTML = '';
-                if (isToday) {
-                    logoHTML = `<img src="/img/logo.png" class="cal-logo-bg" alt="Today">`;
-                }
+                let logoHTML = isToday ? `<img src="/img/logo.png" class="cal-logo-bg" alt="Today">` : '';
 
                 let iconsHTML = `<div class="cal-icons-container">`;
                 if(cellData?.hasEvent) {
@@ -495,9 +901,6 @@
                 return cell;
             }
 
-            // ==========================================
-            // SỰ KIỆN NÚT BẤM (CHUYỂN THÁNG/TUẦN)
-            // ==========================================
             const viewMonthBtn = document.getElementById('viewMonthBtn');
             const viewWeekBtn = document.getElementById('viewWeekBtn');
 
@@ -515,79 +918,166 @@
                 }
             }
 
-            viewMonthBtn.addEventListener('click', () => {
-                viewMode = 'month';
-                updateViewButtons();
-                renderCalendar();
-            });
-
-            viewWeekBtn.addEventListener('click', () => {
-                viewMode = 'week';
-                updateViewButtons();
-                renderCalendar();
-            });
+            viewMonthBtn.addEventListener('click', () => { viewMode = 'month'; updateViewButtons(); renderCalendar(); });
+            viewWeekBtn.addEventListener('click', () => { viewMode = 'week'; updateViewButtons(); renderCalendar(); });
 
             document.getElementById('prevBtn').addEventListener('click', () => {
-                if(viewMode === 'month') {
-                    currentViewDate.setMonth(currentViewDate.getMonth() - 1);
-                } else {
-                    currentViewDate.setDate(currentViewDate.getDate() - 7);
-                }
+                if(viewMode === 'month') currentViewDate.setMonth(currentViewDate.getMonth() - 1);
+                else currentViewDate.setDate(currentViewDate.getDate() - 7);
                 renderCalendar();
             });
 
             document.getElementById('nextBtn').addEventListener('click', () => {
-                if(viewMode === 'month') {
-                    currentViewDate.setMonth(currentViewDate.getMonth() + 1);
-                } else {
-                    currentViewDate.setDate(currentViewDate.getDate() + 7);
+                if(viewMode === 'month') currentViewDate.setMonth(currentViewDate.getMonth() + 1);
+                else currentViewDate.setDate(currentViewDate.getDate() + 7);
+                renderCalendar();
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', () => { currentViewDate = new Date(); renderCalendar(); });
+
+            const currentDateDisplay = document.getElementById('currentDateDisplay');
+            const datePicker = document.getElementById('calDatePicker');
+            const pickerYear = document.getElementById('calPickerYear');
+            const pickerMonths = document.getElementById('calPickerMonths');
+            let selectedPickerMonth = currentViewDate.getMonth();
+
+            function updatePickerMonthButtons() {
+                pickerMonths.querySelectorAll('.cal-picker-month').forEach(button => {
+                    const isSelected = Number(button.dataset.month) === selectedPickerMonth;
+                    button.classList.toggle('active', isSelected);
+                    button.setAttribute('aria-pressed', String(isSelected));
+                });
+            }
+
+            function openDatePicker() {
+                pickerYear.value = currentViewDate.getFullYear();
+                selectedPickerMonth = currentViewDate.getMonth();
+                updatePickerMonthButtons();
+                datePicker.classList.remove('d-none');
+                currentDateDisplay.setAttribute('aria-expanded', 'true');
+                pickerYear.focus();
+                pickerYear.select();
+            }
+
+            function closeDatePicker() {
+                datePicker.classList.add('d-none');
+                currentDateDisplay.setAttribute('aria-expanded', 'false');
+            }
+
+            currentDateDisplay.addEventListener('click', () => {
+                if (datePicker.classList.contains('d-none')) openDatePicker();
+                else closeDatePicker();
+            });
+
+            pickerMonths.addEventListener('click', event => {
+                const button = event.target.closest('.cal-picker-month');
+                if (!button) return;
+                selectedPickerMonth = Number(button.dataset.month);
+                updatePickerMonthButtons();
+            });
+
+            document.getElementById('calPickerApply').addEventListener('click', () => {
+                const year = Number(pickerYear.value);
+                if (!Number.isInteger(year) || year < 1 || year > 9999) { pickerYear.focus(); return; }
+                currentViewDate = new Date(year, selectedPickerMonth, 1);
+                closeDatePicker();
+                renderCalendar();
+            });
+
+            document.getElementById('calPickerCancel').addEventListener('click', closeDatePicker);
+
+            document.addEventListener('click', event => {
+                if (!datePicker.classList.contains('d-none') && !datePicker.contains(event.target) && !currentDateDisplay.contains(event.target)) {
+                    closeDatePicker();
                 }
-                renderCalendar();
             });
 
-            document.getElementById('todayBtn').addEventListener('click', () => {
-                currentViewDate = new Date();
-                renderCalendar();
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !datePicker.classList.contains('d-none')) {
+                    closeDatePicker();
+                    currentDateDisplay.focus();
+                }
             });
 
-            // ==========================================
-            // SỰ KIỆN MODAL (GIỮ NGUYÊN)
-            // ==========================================
             function openModal(dateStr, dateNum, cellData, selectedDateObj) {
-                if(!dateNum) return;
+                if (!dateNum) return;
+                selectedDateStr = dateStr;
+                resetNoteEditor();
+                resetEventEditor();
+                renderNoteList();
+                renderEventList();
 
                 const todayZeroTime = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate());
                 const isPast = selectedDateObj < todayZeroTime;
-
                 const monthNames = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
-                document.getElementById('modalDateTitle').innerText = `Ngày ${dateNum} Tháng ${monthNames[selectedDateObj.getMonth()]}, ${selectedDateObj.getFullYear()}`;
-
+                document.getElementById('modalDateTitle').innerText =
+                    `Ngày ${dateNum} Tháng ${monthNames[selectedDateObj.getMonth()]}, ${selectedDateObj.getFullYear()}`;
                 const now = new Date();
-                document.getElementById('modalCurrentTime').innerText = `Tạo lúc: ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                document.getElementById('modalCurrentTime').innerText =
+                    `Tạo lúc: ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
 
                 eventPanel.classList.remove('d-none', 'full');
                 notePanel.classList.remove('d-none', 'full');
-                pastDateWarning.classList.add('d-none');
-
-                if (isPast) {
-                    pastDateWarning.classList.remove('d-none');
-                    if(!cellData?.hasEvent) {
-                        eventPanel.classList.add('d-none');
-                        notePanel.classList.add('full');
-                    }
-                } else {
-                    if (cellData?.hasEvent && !cellData?.hasNote) {
-                        notePanel.classList.add('d-none');
-                        eventPanel.classList.add('full');
-                    } else if (!cellData?.hasEvent && cellData?.hasNote) {
-                        eventPanel.classList.add('d-none');
-                        notePanel.classList.add('full');
-                    }
-                }
+                pastDateWarning.classList.toggle('d-none', !isPast);
                 modal.classList.remove('d-none');
             }
 
             const closeModal = () => modal.classList.add('d-none');
+
+            function closeCalendarToast() {
+                const toast = document.getElementById('calendarToast');
+                toast.classList.remove('show');
+                if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+            }
+
+            function showCalendarToast(message, type = 'success') {
+                const toast = document.getElementById('calendarToast');
+                const icon = toast.querySelector('.calendar-toast-icon i');
+                document.getElementById('calendarToastTitle').textContent =
+                    type === 'warning' ? 'Thông báo' : 'Thành công';
+                document.getElementById('calendarToastMessage').textContent = message;
+                icon.className = type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-check';
+                toast.querySelector('.calendar-toast-icon').style.color = type === 'warning' ? '#fcd34d' : '#86efac';
+                if (toastTimer) clearTimeout(toastTimer);
+                toast.classList.add('show');
+                toastTimer = setTimeout(closeCalendarToast, 2000);
+            }
+
+            document.getElementById('calendarToastClose').addEventListener('click', closeCalendarToast);
+            document.getElementById('calendarToast').addEventListener('click', function (event) {
+                if (event.target === this) closeCalendarToast();
+            });
+
+            function showCalendarConfirm(message) {
+                return new Promise(resolve => {
+                    const modal = document.getElementById('calendarConfirm');
+                    const accept = document.getElementById('calendarConfirmAccept');
+                    const cancel = document.getElementById('calendarConfirmCancel');
+                    document.getElementById('calendarConfirmMessage').textContent = message;
+                    modal.classList.add('show');
+                    modal.setAttribute('aria-hidden', 'false');
+
+                    const cleanup = result => {
+                        modal.classList.remove('show');
+                        modal.setAttribute('aria-hidden', 'true');
+                        accept.removeEventListener('click', onAccept);
+                        cancel.removeEventListener('click', onCancel);
+                        modal.removeEventListener('click', onOutside);
+                        document.removeEventListener('keydown', onEscape);
+                        resolve(result);
+                    };
+                    const onAccept = () => cleanup(true);
+                    const onCancel = () => cleanup(false);
+                    const onOutside = event => { if (event.target === modal) cleanup(false); };
+                    const onEscape = event => { if (event.key === 'Escape') cleanup(false); };
+                    accept.addEventListener('click', onAccept);
+                    cancel.addEventListener('click', onCancel);
+                    modal.addEventListener('click', onOutside);
+                    document.addEventListener('keydown', onEscape);
+                    cancel.focus();
+                });
+            }
+
             document.getElementById('closeModalBtn').addEventListener('click', closeModal);
             document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
 
@@ -596,22 +1086,379 @@
                 const options = document.getElementById(optionsId);
                 const timeInput = document.getElementById(timeInputId);
 
-                checkbox.addEventListener('change', (e) => {
-                    if (e.target.checked) {
-                        options.classList.remove('d-none');
-                        const now = new Date();
-                        timeInput.min = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-                    } else {
-                        options.classList.add('d-none');
-                    }
-                });
+                if(checkbox && options) {
+                    checkbox.addEventListener('change', (e) => {
+                        if (e.target.checked) {
+                            options.classList.remove('d-none');
+                            if(timeInput) {
+                                const now = new Date();
+                                timeInput.min = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                            }
+                        } else {
+                            options.classList.add('d-none');
+                        }
+                    });
+                }
             }
 
             setupNotificationToggle('notifyEvent', 'notifyEventOptions', 'eventTime');
             setupNotificationToggle('notifyNote', 'notifyNoteOptions', 'noteTime');
 
-            // Chạy hàm render khi vừa load xong
-            renderCalendar();
+            async function loadCalendarNotes() {
+                const response = await fetch(getCalendarNotesUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error(`Không thể tải ghi chú (HTTP ${response.status}).`);
+                const items = await response.json();
+                Object.keys(calendarNotes).forEach(date => delete calendarNotes[date]);
+                items.forEach(item => {
+                    if (item.noteId === null || item.noteId === undefined) return;
+                    if (!calendarNotes[item.date]) calendarNotes[item.date] = [];
+                    calendarNotes[item.date].push({
+                        markerId: item.id, noteId: item.noteId,
+                        title: item.title || '', content: item.content || ''
+                    });
+                });
+            }
+
+            async function loadCalendarEvents() {
+                const response = await fetch(getCalendarEventsUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error(`Không thể tải sự kiện (HTTP ${response.status}).`);
+                const items = await response.json();
+                Object.keys(calendarEvents).forEach(date => delete calendarEvents[date]);
+                items.forEach(item => {
+                    if (!calendarEvents[item.date]) calendarEvents[item.date] = [];
+                    calendarEvents[item.date].push(item);
+                });
+            }
+
+            async function reloadCalendarData() {
+                await Promise.all([loadCalendarNotes(), loadCalendarEvents()]);
+                renderCalendar();
+                if (selectedDateStr && !modal.classList.contains('d-none')) {
+                    renderNoteList();
+                    renderEventList();
+                }
+            }
+
+            function resetNoteEditor() {
+                activeMarkerId = null;
+                document.getElementById('calendarNoteTitle').value = '';
+                document.getElementById('calendarNoteContent').value = '';
+                document.getElementById('saveCalendarNoteBtn').textContent = 'Lưu ghi chú mới';
+                document.getElementById('notifyNote').checked = false;
+                document.getElementById('notifyNoteOptions').classList.add('d-none');
+            }
+
+            function resetEventEditor() {
+                activeEventId = null;
+                document.getElementById('calendarEventTitle').value = '';
+                document.getElementById('calendarEventContent').value = '';
+                document.getElementById('calendarEventStart').value = '09:00';
+                document.getElementById('calendarEventEnd').value = '';
+                document.getElementById('saveCalendarEventBtn').innerHTML = '<i class="fas fa-plus me-1"></i>Lưu sự kiện';
+                document.getElementById('cancelCalendarEventEditBtn').style.display = 'none';
+            }
+
+            function renderNoteList() {
+                const list = document.getElementById('calendarNoteList');
+                list.replaceChildren();
+                const notes = calendarNotes[selectedDateStr] || [];
+                if (!notes.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'calendar-empty';
+                    empty.textContent = 'Ngày này chưa có ghi chú nào.';
+                    list.appendChild(empty);
+                    return;
+                }
+                notes.forEach(note => {
+                    const item = document.createElement('div');
+                    item.className = 'calendar-record-item';
+                    const main = document.createElement('div');
+                    main.className = 'record-main';
+                    const title = document.createElement('div');
+                    title.className = 'record-title';
+                    title.textContent = note.title;
+                    const content = document.createElement('div');
+                    content.className = 'record-meta';
+                    content.textContent = note.content || 'Không có nội dung chi tiết.';
+                    main.append(title, content);
+                    const actions = document.createElement('div');
+                    actions.className = 'record-actions';
+                    const edit = document.createElement('button');
+                    edit.type = 'button'; edit.textContent = 'Sửa';
+                    edit.addEventListener('click', () => {
+                        activeMarkerId = note.markerId;
+                        document.getElementById('calendarNoteTitle').value = note.title;
+                        document.getElementById('calendarNoteContent').value = note.content;
+                        document.getElementById('saveCalendarNoteBtn').textContent = 'Cập nhật ghi chú';
+                        document.getElementById('calendarNoteTitle').focus();
+                    });
+                    const remove = document.createElement('button');
+                    remove.type = 'button'; remove.textContent = 'Xóa';
+                    remove.addEventListener('click', () => deleteCalendarNote(note.markerId));
+                    actions.append(edit, remove);
+                    item.append(main, actions);
+                    list.appendChild(item);
+                });
+            }
+
+            function renderEventList() {
+                const list = document.getElementById('calendarEventList');
+                list.replaceChildren();
+                const events = calendarEvents[selectedDateStr] || [];
+                if (!events.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'calendar-empty';
+                    empty.textContent = 'Ngày này chưa có sự kiện nào.';
+                    list.appendChild(empty);
+                    return;
+                }
+                events.forEach(itemData => {
+                    const item = document.createElement('div');
+                    item.className = 'calendar-record-item';
+                    const main = document.createElement('div');
+                    main.className = 'record-main';
+                    const title = document.createElement('div');
+                    title.className = 'record-title';
+                    title.textContent = `${itemData.startTime || ''}${itemData.endTime ? ' – ' + itemData.endTime : ''} | ${itemData.title}`;
+                    const content = document.createElement('div');
+                    content.className = 'record-meta';
+                    content.textContent = itemData.content || 'Không có nội dung chi tiết.';
+                    main.append(title, content);
+                    const actions = document.createElement('div');
+                    actions.className = 'record-actions';
+                    const edit = document.createElement('button');
+                    edit.type = 'button'; edit.textContent = 'Sửa';
+                    edit.addEventListener('click', () => {
+                        activeEventId = itemData.id;
+                        document.getElementById('calendarEventTitle').value = itemData.title;
+                        document.getElementById('calendarEventContent').value = itemData.content || '';
+                        document.getElementById('calendarEventStart').value = itemData.startTime || '09:00';
+                        document.getElementById('calendarEventEnd').value = itemData.endTime || '';
+                        document.getElementById('saveCalendarEventBtn').innerHTML = '<i class="fas fa-save me-1"></i>Cập nhật sự kiện';
+                        document.getElementById('cancelCalendarEventEditBtn').style.display = '';
+                    });
+                    const remove = document.createElement('button');
+                    remove.type = 'button'; remove.textContent = 'Xóa';
+                    remove.addEventListener('click', () => deleteCalendarEvent(itemData.id));
+                    actions.append(edit, remove);
+                    item.append(main, actions);
+                    list.appendChild(item);
+                });
+            }
+
+            document.getElementById('newCalendarNoteBtn').addEventListener('click', resetNoteEditor);
+            document.getElementById('cancelCalendarEventEditBtn').addEventListener('click', resetEventEditor);
+
+            async function triggerEmailSendIfNeeded(subject, content)
+            {
+                const notify = document.getElementById('notifyNote');
+                if (!notify || !notify.checked) return true;
+
+                const recipientInput = document.getElementById('emailRecipients')?.value.trim();
+                const sendClock = document.getElementById('noteTime')?.value;
+                if (!recipientInput) {
+                    showCalendarToast('Vui lòng nhập ít nhất một email người nhận.', 'warning');
+                    return false;
+                }
+                if (!sendClock) {
+                    showCalendarToast('Vui lòng chọn giờ gửi email.', 'warning');
+                    return false;
+                }
+
+                const emails = recipientInput.split(',').map(x => x.trim()).filter(Boolean);
+                const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+                if (emails.some(x => !emailRegex.test(x))) {
+                    showCalendarToast('Vui lòng kiểm tra định dạng các email người nhận.', 'warning');
+                    return false;
+                }
+
+                const sendTime = `${selectedDateStr}T${sendClock}`;
+                const scheduledAt = new Date(sendTime);
+                if (Number.isNaN(scheduledAt.getTime()) || scheduledAt <= new Date()) {
+                    showCalendarToast('Thời gian gửi phải ở tương lai.', 'warning');
+                    return false;
+                }
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (!token) {
+                    showCalendarToast('Không tìm thấy mã xác thực chống giả mạo.', 'warning');
+                    return false;
+                }
+
+                const data = new FormData();
+                data.append('recipients', JSON.stringify(emails));
+                data.append('subject', subject);
+                data.append('content', content || '');
+                data.append('sendTime', sendTime);
+
+                try {
+                    const response = await fetch(sendCalendarEmailUrl, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token,
+                            'Accept': 'application/json'
+                        },
+                        body: data
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || result.success === false) {
+                        showCalendarToast(result.message || 'Không thể lên lịch email.', 'warning');
+                        return false;
+                    }
+                    showCalendarToast(result.message || 'Đã lên lịch gửi email thành công.');
+                    return true;
+                } catch (error) {
+                    console.error(error);
+                    showCalendarToast('Không thể kết nối để lên lịch email.', 'warning');
+                    return false;
+                }
+            }
+
+            document.getElementById('saveCalendarNoteBtn').addEventListener('click', async function () {
+                const title = document.getElementById('calendarNoteTitle').value.trim();
+                const content = document.getElementById('calendarNoteContent').value.trim();
+                if (!selectedDateStr) { showCalendarToast('Vui lòng chọn ngày cần ghi chú.', 'warning'); return; }
+                if (!title) { showCalendarToast('Vui lòng nhập tên ghi chú.', 'warning'); return; }
+                if (title.length > 200) { showCalendarToast('Tên ghi chú không được vượt quá 200 ký tự.', 'warning'); return; }
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (!token) { showCalendarToast('Không tìm thấy mã xác thực chống giả mạo.', 'warning'); return; }
+                const button = this;
+                button.disabled = true;
+                try {
+                    const formData = new FormData();
+                    formData.append('date', selectedDateStr);
+                    formData.append('title', title);
+                    formData.append('content', content);
+                    if (activeMarkerId !== null) formData.append('markerId', String(activeMarkerId));
+
+                    const response = await fetch(saveCalendarNoteUrl, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token, 'Accept': 'application/json' },
+                        body: formData
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || result.success === false) {
+                        showCalendarToast(result.message || 'Không thể lưu ghi chú.', 'warning');
+                        return;
+                    }
+
+                    const wasEditing = activeMarkerId !== null;
+                    const shouldSendEmail = document.getElementById('notifyNote').checked;
+                    const emailSent = await triggerEmailSendIfNeeded(`Ghi chú lịch: ${title}`, content);
+                    await reloadCalendarData();
+                    resetNoteEditor();
+
+                    if (!emailSent) showCalendarToast('Ghi chú đã lưu nhưng email chưa gửi được.', 'warning');
+                    else if (shouldSendEmail) showCalendarToast('Đã lưu ghi chú và lên lịch gửi email thành công.');
+                    else showCalendarToast(wasEditing ? 'Đã cập nhật ghi chú.' : 'Đã thêm ghi chú mới.');
+                } catch (error) {
+                    console.error(error);
+                    showCalendarToast('Đã xảy ra lỗi khi lưu ghi chú.', 'warning');
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+            async function deleteCalendarNote(markerId) {
+                if (!await showCalendarConfirm('Bạn có chắc chắn muốn xóa ghi chú này?')) return;
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (!token) { showCalendarToast('Không tìm thấy mã xác thực chống giả mạo.', 'warning'); return; }
+                const formData = new FormData();
+                formData.append('markerId', String(markerId));
+                try {
+                    const response = await fetch(deleteCalendarNoteAjaxUrl, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token, 'Accept': 'application/json' },
+                        body: formData
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || result.success === false) { showCalendarToast(result.message || 'Không thể xóa ghi chú.', 'warning'); return; }
+                    await reloadCalendarData();
+                    if (activeMarkerId === markerId) resetNoteEditor();
+                    showCalendarToast('Đã xóa ghi chú.');
+                } catch (error) {
+                    console.error(error);
+                    showCalendarToast('Đã xảy ra lỗi khi xóa ghi chú.', 'warning');
+                }
+            }
+
+            document.getElementById('saveCalendarEventBtn').addEventListener('click', async function () {
+                const title = document.getElementById('calendarEventTitle').value.trim();
+                const content = document.getElementById('calendarEventContent').value.trim();
+                const startTime = document.getElementById('calendarEventStart').value;
+                const endTime = document.getElementById('calendarEventEnd').value;
+                if (!selectedDateStr) { showCalendarToast('Vui lòng chọn ngày cần tạo sự kiện.', 'warning'); return; }
+
+                const chosenDate = new Date(selectedDateStr + 'T00:00:00');
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                if (activeEventId === null && chosenDate < today) {
+                    showCalendarToast('Không thể thêm sự kiện vào ngày trong quá khứ. Bạn vẫn có thể thêm ghi chú.', 'warning');
+                    return;
+                }
+                if (!title) { showCalendarToast('Vui lòng nhập tên sự kiện.', 'warning'); return; }
+                if (!startTime) { showCalendarToast('Vui lòng chọn giờ bắt đầu.', 'warning'); return; }
+                if (endTime && endTime <= startTime) { showCalendarToast('Giờ kết thúc phải sau giờ bắt đầu.', 'warning'); return; }
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (!token) { showCalendarToast('Không tìm thấy mã xác thực chống giả mạo.', 'warning'); return; }
+                const button = this; button.disabled = true;
+                try {
+                    const formData = new FormData();
+                    formData.append('date', selectedDateStr);
+                    formData.append('title', title);
+                    formData.append('content', content);
+                    formData.append('startTime', startTime);
+                    formData.append('endTime', endTime);
+                    if (activeEventId !== null) formData.append('eventId', String(activeEventId));
+
+                    const response = await fetch(saveCalendarEventUrl, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token, 'Accept': 'application/json' },
+                        body: formData
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || result.success === false) { showCalendarToast(result.message || 'Không thể lưu sự kiện.', 'warning'); return; }
+
+                    const wasEditing = activeEventId !== null;
+                    await reloadCalendarData();
+                    resetEventEditor();
+                    showCalendarToast(wasEditing ? 'Đã cập nhật sự kiện.' : 'Đã thêm sự kiện mới.');
+                } catch (error) {
+                    console.error(error);
+                    showCalendarToast('Đã xảy ra lỗi khi lưu sự kiện.', 'warning');
+                } finally { button.disabled = false; }
+            });
+
+            async function deleteCalendarEvent(eventId) {
+                if (!await showCalendarConfirm('Bạn có chắc chắn muốn xóa sự kiện này?')) return;
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (!token) { showCalendarToast('Không tìm thấy mã xác thực chống giả mạo.', 'warning'); return; }
+                const formData = new FormData();
+                formData.append('eventId', String(eventId));
+                try {
+                    const response = await fetch(deleteCalendarEventUrl, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token, 'Accept': 'application/json' },
+                        body: formData
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || result.success === false) { showCalendarToast(result.message || 'Không thể xóa sự kiện.', 'warning'); return; }
+                    await reloadCalendarData();
+                    if (activeEventId === eventId) resetEventEditor();
+                    showCalendarToast('Đã xóa sự kiện.');
+                } catch (error) {
+                    console.error(error);
+                    showCalendarToast('Đã xảy ra lỗi khi xóa sự kiện.', 'warning');
+                }
+            }
+
+            reloadCalendarData().catch(error => {
+                console.error(error);
+                renderCalendar();
+                showCalendarToast('Không tải được dữ liệu lịch trình từ server.', 'warning');
+            });
         });
     </script>
+    <script src="~/js/calendar-gmail.js" asp-append-version="true"></script>
 }
